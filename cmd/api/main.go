@@ -2,11 +2,13 @@ package main
 
 import (
 	"log"
+	"os"
 
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/playground"
-
 	"github.com/gin-gonic/gin"
+	"github.com/joho/godotenv"
+
 	"go-gin-api/internal/config"
 	"go-gin-api/internal/delivery/graphql/generated"
 	"go-gin-api/internal/delivery/graphql/resolvers"
@@ -16,8 +18,31 @@ import (
 )
 
 func main() {
-	// Connect to Database (Replace with env vars in real app)
-	db, err := config.ConnectDB("localhost", "postgres", "postgres", "goginapi", "5432")
+	// Load .env file if it exists
+	if err := godotenv.Load(); err != nil {
+		log.Println("No .env file found, relying on environment variables")
+	}
+
+	dbHost := os.Getenv("DB_HOST")
+	if dbHost == "" {
+		dbHost = "localhost"
+	}
+	dbUser := os.Getenv("DB_USER")
+	if dbUser == "" {
+		dbUser = "postgres"
+	}
+	dbPassword := os.Getenv("DB_PASSWORD")
+	dbName := os.Getenv("DB_NAME")
+	if dbName == "" {
+		dbName = "goginapi"
+	}
+	dbPort := os.Getenv("DB_PORT")
+	if dbPort == "" {
+		dbPort = "5432"
+	}
+
+	// Connect to Database
+	db, err := config.ConnectDB(dbHost, dbUser, dbPassword, dbName, dbPort)
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
