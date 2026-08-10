@@ -2,13 +2,15 @@ package http
 
 import (
 	"github.com/gin-gonic/gin"
-	"go-gin-api/internal/delivery/graphql/middleware"
+
+	"backend/internal/delivery/http/handlers"
+	"backend/internal/middleware"
+	"backend/internal/service"
 )
 
-func NewRouter() *gin.Engine {
+func NewRouter(authSvc service.AuthService, userSvc service.UserService) *gin.Engine {
 	router := gin.Default()
 
-	// Apply global middleware
 	router.Use(middleware.AuthMiddleware())
 
 	router.GET("/health", func(c *gin.Context) {
@@ -17,7 +19,12 @@ func NewRouter() *gin.Engine {
 		})
 	})
 
+	router.POST("/register", handlers.RegisterHandler(authSvc))
+	router.POST("/login", handlers.LoginHandler(authSvc))
+	router.GET("/users/:id", handlers.GetUserHandler(userSvc))
+	router.PUT("/users/:id", handlers.UpdateUserHandler(userSvc))
+	router.DELETE("/users/:id", handlers.DeleteUserHandler(userSvc))
+	router.GET("/me", handlers.MeHandler(userSvc))
 
-	// Note: GraphQL handler will be registered in main.go
 	return router
 }

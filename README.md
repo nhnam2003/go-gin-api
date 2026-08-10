@@ -4,15 +4,15 @@
     <strong>A Next-Generation Music Learning & Chord Progression Platform</strong>
   </p>
   <p>
-    <i>Built with Go, Gin, GraphQL, and Clean Architecture</i>
+    <i>Built with Go, Gin, Firebase Firestore, and Clean Architecture</i>
   </p>
 
   <!-- Badges -->
   <p>
     <img src="https://img.shields.io/badge/Go-1.25+-00ADD8?style=for-the-badge&logo=go" alt="Go" />
     <img src="https://img.shields.io/badge/Gin-Web_Framework-00ADD8?style=for-the-badge&logo=go" alt="Gin" />
-    <img src="https://img.shields.io/badge/GraphQL-E10098?style=for-the-badge&logo=graphql" alt="GraphQL" />
-    <img src="https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql" alt="PostgreSQL" />
+    <img src="https://img.shields.io/badge/Firebase-Firestore-FFCA28?style=for-the-badge&logo=firebase" alt="Firebase" />
+    <img src="https://img.shields.io/badge/JWT-Authentication-000000?style=for-the-badge&logo=json-web-tokens" alt="JWT" />
   </p>
 </div>
 
@@ -20,33 +20,31 @@
 
 ## 📖 About The Project
 
-**ChordMaster** is a comprehensive backend API designed for a modern music web application. It goes beyond traditional chord-sharing sites like *HopAmChuan* or *Ultimate Guitar* by integrating structured guitar courses, dynamic chord progressions for songs from YouTube/MP3, and interactive community features.
+**ChordMaster** is a backend API for a modern music web application. It supports user registration, authentication, and profile management while using a clean architecture structure to separate business logic and delivery concerns.
 
-This project is built from scratch strictly following **Clean Architecture** principles to ensure the codebase is highly maintainable, testable, and scalable.
+This project is built using **Gin** and **Firebase Firestore**, with JWT-based authentication and a REST interface.
 
-### 🌟 Key Features (Vision)
-- **🎼 Chord Progressions:** Advanced chord displays synchronized with YouTube or MP3 playback.
-- **🎓 Guitar Courses:** Structured learning paths from beginner to advanced fingerstyle/solo techniques.
-- **👤 User Management:** JWT-based authentication and profile management.
-- **🎸 Community:** Users can submit their own chord arrangements, tab files, and discuss techniques.
+### 🌟 Key Features
+- **👤 User Management:** Register, login, update, and delete users.
+- **🔐 JWT Authentication:** Token-based auth for protected endpoints.
+- **☁️ Firebase Firestore:** Cloud-hosted document database for user storage.
+- **🧩 Clean Architecture:** Separate services, repositories, middleware, and HTTP delivery.
 
 ---
 
 ## 🏗️ Architecture & Tech Stack
 
-This project adopts **Clean Architecture**, separating concerns into 4 distinct layers:
-1. **Domain:** Enterprise business rules (Entities & Ports).
-2. **Use Cases:** Application business rules (Services).
-3. **Delivery (Interfaces):** HTTP/GraphQL controllers (Gin + Gqlgen).
-4. **Infrastructure:** External tools (PostgreSQL, GORM, JWT).
+This project separates concerns into layers:
+1. **Domain:** Models and business entities.
+2. **Use Cases:** Service logic for authentication and user management.
+3. **Delivery:** HTTP controllers using Gin.
+4. **Infrastructure:** Firebase Firestore repository implementation.
 
 ### Tech Stack
-* **Language:** [Go (Golang)](https://go.dev/)
-* **Web Framework:** [Gin](https://gin-gonic.com/)
-* **GraphQL Engine:** [gqlgen](https://gqlgen.com/)
-* **ORM:** [GORM](https://gorm.io/)
-* **Database:** PostgreSQL
-* **Live Reload:** [Air](https://github.com/air-verse/air)
+* **Language:** Go 1.25+
+* **Web Framework:** Gin
+* **Database:** Firebase Firestore
+* **Auth:** JWT
 
 ---
 
@@ -56,47 +54,34 @@ Follow these instructions to set up the project locally.
 
 ### 1. Prerequisites
 - Go 1.25 or higher
-- PostgreSQL 17+ installed and running
-- `make` (optional, for Linux/macOS)
+- Firebase project with Firestore enabled
+- Service account JSON credentials
 
 ### 2. Installation
 
 Clone the repository and install dependencies:
 ```bash
-git clone https://github.com/yourusername/go-gin-api.git
-cd go-gin-api
+git https://github.com/nhnam2003/MayCenterGuitar-backend.git
+cd backend
 go mod tidy
 ```
 
 ### 3. Environment Variables
-Create a `.env` file in the root directory based on `.env.example` (or configure it manually):
+Create a `.env` file in the root directory with the following values:
 ```env
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=your_super_secret_password
-DB_NAME=go-gin-api
+# Firebase Admin configuration for server-side Firestore access
+FIREBASE_PROJECT_ID=your-firebase-project-id
+GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
+
+# JWT secret used for signing tokens
+JWT_SECRET=your_jwt_secret
 ```
 
-### 4. Database Setup
-Create a PostgreSQL database matching the `DB_NAME` in your `.env`:
-```sql
-CREATE DATABASE "go-gin-api";
-```
+> Note: This backend uses the Firebase Admin SDK with a service account JSON file, so you do not need to set all Firebase web client keys like apiKey, authDomain, or projectId separately.
 
-### 5. Running the Application
+### 4. Running the Application
 
-**Using Air (Hot-Reload) - Recommended for Development:**
-```bash
-air
-```
-
-**Using Makefile:**
-```bash
-make dev
-```
-
-**Standard Go Command:**
+Run the server with:
 ```bash
 go run ./cmd/api/main.go
 ```
@@ -105,53 +90,23 @@ The server will start on `http://localhost:8080`.
 
 ---
 
-## 🎮 Testing with GraphQL Playground
+## 🚧 API Endpoints
 
-Once the server is running, visit **`http://localhost:8080/`** in your browser to access the GraphQL Playground.
+The API now uses REST endpoints instead of GraphQL.
 
-### Sample Mutation: Register User
-```graphql
-mutation {
-  register(
-    name: "John Doe"
-    email: "john@example.com"
-    password: "securepassword123"
-  ) {
-    id
-    name
-    email
-  }
-}
-```
+- `POST /register` - register a new user
+- `POST /login` - login and receive JWT
+- `GET /users/:id` - get user by ID
+- `PUT /users/:id` - update user name
+- `DELETE /users/:id` - delete user
+- `GET /me` - get the authenticated user profile
+
+### Authentication
+Use the `Authorization: Bearer <token>` header for protected endpoints.
 
 ---
-
-## 📂 Project Structure
-
-```text
-go-gin-api/
-├── cmd/
-│   └── api/                  # Main entry point (Wiring all layers together)
-├── domain/                   # Enterprise Business Logic
-│   ├── entities/             # Core models (User, Song, Course)
-│   └── ports/                # Interfaces (Repositories, UseCases)
-├── usecases/                 # Application Business Logic
-│   ├── auth/                 # Authentication logic
-│   └── user/                 # User management logic
-├── infrastructure/           # External Data Providers
-│   ├── database/             # PostgreSQL connection & setup
-│   └── repositories/         # GORM implementations of ports
-├── internal/                 
-│   ├── config/               # Configuration & Env Loading
-│   └── delivery/             # Presentation Layer
-│       ├── http/             # REST/Gin Handlers
-│       └── graphql/          # GraphQL Schemas & Resolvers
-├── utils/                    # Helper functions (JWT, Hash)
-├── Makefile                  # Build commands
-└── .air.toml                 # Hot-reload configuration
-```
-
 ---
+
 <div align="center">
   <i>Made with ❤️ by a passionate Gopher & Guitarist.</i>
 </div>

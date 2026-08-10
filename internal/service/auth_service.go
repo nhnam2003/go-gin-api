@@ -3,10 +3,10 @@ package service
 import (
 	"context"
 
-	"go-gin-api/internal/models"
-	"go-gin-api/internal/repository"
-	"go-gin-api/pkg/jwt"
-	"go-gin-api/pkg/utils"
+	"backend/internal/models"
+	"backend/internal/repository"
+	"backend/pkg/jwt"
+	"backend/pkg/utils"
 )
 
 type AuthService interface {
@@ -23,9 +23,12 @@ func NewAuthService(repo repository.UserRepository) AuthService {
 }
 
 func (s *authService) Register(ctx context.Context, email, password, name string) (*models.User, error) {
-	existingUser, _ := s.userRepo.GetByEmail(ctx, email)
-	if existingUser != nil {
+	_, err := s.userRepo.GetByEmail(ctx, email)
+	if err == nil {
 		return nil, utils.ErrUserAlreadyExists
+	}
+	if err != nil && err != utils.ErrUserNotFound {
+		return nil, err
 	}
 
 	hashedPassword, err := utils.HashPassword(password)

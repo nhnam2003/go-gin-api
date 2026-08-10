@@ -1,24 +1,16 @@
 package middleware
 
 import (
-	"context"
 	"net/http"
 	"strings"
 
 	"github.com/gin-gonic/gin"
-	"go-gin-api/pkg/jwt"
+	"backend/pkg/jwt"
 )
-
-var userCtxKey = &contextKey{"user_id"}
-
-type contextKey struct {
-	name string
-}
 
 func AuthMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		header := c.GetHeader("Authorization")
-		
 		if header == "" {
 			c.Next()
 			return
@@ -36,13 +28,7 @@ func AuthMiddleware() gin.HandlerFunc {
 			return
 		}
 
-		ctx := context.WithValue(c.Request.Context(), userCtxKey, userID)
-		c.Request = c.Request.WithContext(ctx)
+		c.Set("user_id", userID)
 		c.Next()
 	}
-}
-
-func GetUserIDFromContext(ctx context.Context) (uint, bool) {
-	userID, ok := ctx.Value(userCtxKey).(uint)
-	return userID, ok
 }

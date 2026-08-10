@@ -3,14 +3,14 @@ package service
 import (
 	"context"
 
-	"go-gin-api/internal/models"
-	"go-gin-api/internal/repository"
+	"backend/internal/models"
+	"backend/internal/repository"
 )
 
 type UserService interface {
-	GetUser(ctx context.Context, id uint) (*models.User, error)
-	UpdateUser(ctx context.Context, id uint, name string) (*models.User, error)
-	DeleteUser(ctx context.Context, id uint) error
+	GetUser(ctx context.Context, id string) (*models.User, error)
+	UpdateUser(ctx context.Context, id string, name string) (*models.User, error)
+	DeleteUser(ctx context.Context, id string) error
 }
 
 type userService struct {
@@ -21,11 +21,11 @@ func NewUserService(repo repository.UserRepository) UserService {
 	return &userService{userRepo: repo}
 }
 
-func (s *userService) GetUser(ctx context.Context, id uint) (*models.User, error) {
+func (s *userService) GetUser(ctx context.Context, id string) (*models.User, error) {
 	return s.userRepo.GetByID(ctx, id)
 }
 
-func (s *userService) UpdateUser(ctx context.Context, id uint, name string) (*models.User, error) {
+func (s *userService) UpdateUser(ctx context.Context, id string, name string) (*models.User, error) {
 	user, err := s.userRepo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
@@ -40,6 +40,6 @@ func (s *userService) UpdateUser(ctx context.Context, id uint, name string) (*mo
 	return user, nil
 }
 
-func (s *userService) DeleteUser(ctx context.Context, id uint) error {
+func (s *userService) DeleteUser(ctx context.Context, id string) error {
 	return s.userRepo.Delete(ctx, id)
 }
