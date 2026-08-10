@@ -2,28 +2,24 @@ package config
 
 import (
 	"context"
-	"os"
 
 	"cloud.google.com/go/firestore"
 	"firebase.google.com/go"
 	"google.golang.org/api/option"
 )
 
-func ConnectDB(ctx context.Context) (*firestore.Client, error) {
-	projectID := os.Getenv("FIREBASE_PROJECT_ID")
-	credentialsFile := os.Getenv("GOOGLE_APPLICATION_CREDENTIALS")
-
+func ConnectDB(ctx context.Context, cfg *Config) (*firestore.Client, error) {
 	var opts []option.ClientOption
-	if credentialsFile != "" {
-		opts = append(opts, option.WithCredentialsFile(credentialsFile))
+	if cfg.GoogleCredentials != "" {
+		opts = append(opts, option.WithCredentialsFile(cfg.GoogleCredentials))
 	}
 
-	config := &firebase.Config{}
-	if projectID != "" {
-		config.ProjectID = projectID
+	fbCfg := &firebase.Config{}
+	if cfg.FirebaseProjectID != "" {
+		fbCfg.ProjectID = cfg.FirebaseProjectID
 	}
 
-	app, err := firebase.NewApp(ctx, config, opts...)
+	app, err := firebase.NewApp(ctx, fbCfg, opts...)
 	if err != nil {
 		return nil, err
 	}

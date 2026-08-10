@@ -7,9 +7,7 @@ import (
 	"github.com/joho/godotenv"
 
 	"backend/internal/config"
-	"backend/internal/delivery/http"
-	"backend/internal/repository"
-	"backend/internal/service"
+	"backend/internal/server"
 )
 
 func main() {
@@ -17,25 +15,23 @@ func main() {
 		log.Println("No .env file found, relying on environment variables")
 	}
 
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatalf("Invalid configuration: %v", err)
+	}
+
 	ctx := context.Background()
-	client, err := config.ConnectDB(ctx)
+	db, err := config.ConnectDB(ctx, cfg)
 	if err != nil {
 		log.Fatalf("Failed to connect to Firebase: %v", err)
 	}
-	defer client.Close()
+	defer db.Close()
 
-	// Initialize Repositories
-	userRepo := repository.NewUserRepository(client)
+	srv := server.New(cfg, db)
+	srv.RegisterRoutes()
 
-	// Initialize Services
-	authSvc := service.NewAuthService(userRepo)
-	userSvc := service.NewUserService(userRepo)
-
-	// Initialize Gin Router
-	router := http.NewRouter(authSvc, userSvc)
-
-	log.Println("Server is running on http://localhost:8080")
-	if err := router.Run(":8080"); err != nil {
-		log.Fatalf("Failed to start server: %v", err)
+	log.Printf("Server running on http://localhost:%s (env: %s)", cfg.Port, cfg.Env)
+	if err := srv.Run(); err != nil {
+		log.Fatalf("Server failed: %v", err)
 	}
 }

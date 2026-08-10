@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>🎸 ChordMaster API</h1>
+  <h1>🎸 May Guitar Center</h1>
   <p>
     <strong>A Next-Generation Music Learning & Chord Progression Platform</strong>
   </p>

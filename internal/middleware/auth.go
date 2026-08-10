@@ -1,18 +1,26 @@
 package middleware
 
 import (
-	"net/http"
 	"strings"
 
 	"github.com/gin-gonic/gin"
+
+	"backend/internal/config"
 	"backend/pkg/jwt"
+	"backend/pkg/response"
 )
 
-func AuthMiddleware() gin.HandlerFunc {
+const (
+	CtxKeyUserID   = "user_id"
+	CtxKeyRoles = "roles"
+)
+
+func RequireAuth(cfg *config.Config) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		header := c.GetHeader("Authorization")
 		if header == "" {
-			c.Next()
+			response.Unauthorized(c)
+			c.Abort()
 			return
 		}
 
@@ -21,14 +29,15 @@ func AuthMiddleware() gin.HandlerFunc {
 			tokenString = strings.TrimPrefix(header, "Bearer ")
 		}
 
-		userID, err := jwt.ValidateToken(tokenString)
+		claims, err := jwt.ValidateToken(tokenString, cfg.JWTSecret)
 		if err != nil {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid or expired token"})
+			response.Unauthorized(c)
 			c.Abort()
 			return
 		}
 
-		c.Set("user_id", userID)
+		c.Set(CtxKeyUserID, claims.UserID)
+		c.Set(CtxKeyRoles, claims.Roles)
 		c.Next()
 	}
 }
